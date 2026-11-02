@@ -7,12 +7,16 @@ extern print
 extern input
 ; string.asm
 extern itoc
+extern itos
 extern strlen
 ; memory.asm
 extern alloc
+; integer.asm
+extern numDigits
 
 section .data
 msg   db "Hello", 10, 0
+
 section .bss
 code   resb 1000
 
