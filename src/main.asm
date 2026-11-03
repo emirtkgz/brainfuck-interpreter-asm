@@ -22,9 +22,6 @@ code   resb 1000
 
 section .text
 main:
-    push    rbp
-    mov     rbp, rsp
-
     sub     rsp, 30000 ; Brainfuck stack
     mov     ecx, 30000
     xor     eax, eax
@@ -89,11 +86,9 @@ main:
 
     ; end:
 
-    mov     rsp, rbp
-    pop     rbp
-
-    xor     rax, rax ; EXIT_SUCCESS
-    ret
+    xor     edi, edi ; EXIT_SUCCESS
+    mov     eax, 60  ; sys_exit
+    syscall
 
 
 
