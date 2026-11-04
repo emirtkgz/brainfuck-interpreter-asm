@@ -9,6 +9,7 @@ extern input
 extern itoc
 extern itos
 extern strlen
+extern atoi
 ; memory.asm
 extern alloc
 ; integer.asm
@@ -17,10 +18,14 @@ extern numDigits
 section .data
 stack_size dq 30000
 
+
+
 section .bss
 code   resb 1000
+; A 11 byte buffer that stores the numbers (ascii) inputed and the new line 
+read_buffer resb 11
 ; A 2 byte buffer that stores the character to be printed and a null terminator
-print_buffer db 0, 0
+print_buffer resb 2
 
 section .text
 main:
@@ -33,7 +38,7 @@ main:
     lea     rdi, [rsp]         ; address to start
     rep stosb
 
-    lea     rbx, [rsp] ; rbx will be the start of the stack
+    lea     rbx, [rsp] ; rbx will be the stack pointer
 
     mov     rsi, 1000
     lea     rdi, [code]
@@ -81,13 +86,21 @@ main:
         mov     esi, 2                  ; 2 bytes to print
         mov     al, [rbx]               ; Read the value in the stack and put that byte into al register
         mov     byte[print_buffer], al  ; Move that value into the print buffer
-        mov     rdi, print_buffer
+        lea     rdi, [print_buffer]
         call    print
 
         jmp     continue
     read:
+        mov     esi, 10 ; 10 digits max to be read
+        lea     rdi, [read_buffer]
+        call    input
 
+        lea     rdi, [read_buffer]
+        call    atoi ; Convert the ascii number to int
 
+        mov     [rbx], rax ; Replace the value in the stack with the value read
+        
+        jmp     continue
     continue:
         inc     r12
         jmp     parse_code

@@ -3,6 +3,7 @@ default rel
 global strlen
 global itoc
 global itos
+global atoi
 
 ; integer.asm
 extern numDigits
@@ -98,4 +99,32 @@ _itos_end:
 
     ret
 
+; int64_t atoi(char*)
+atoi:
+    ; Set the number to be returned to 0 initially
+    xor     eax, eax
+    ; Set the counter to 0
+    xor     ecx, ecx
+    ; Clear the higher bytes of r11
+    xor     r11d, r11d
+    ; Set rsi to 10 for multiplication (no need to set it each time)
+    mov     esi, 10
+_atoi_loop:
+    ; Check if the current character is the new line ('\n', decimal 10)
+    mov     r11b, [rdi+rcx]
+    cmp     r11b, 10
+    je      _atoi_end
 
+    ; Subtract 48 to convert ascii to integer
+    sub     r11b, 48
+
+    ; Multiply the number (rax) by 10 for each digit
+    imul     esi
+
+    ; Then add the next digit
+    add     rax, r11
+
+    inc     rcx
+    jmp     _atoi_loop
+_atoi_end:
+    ret
