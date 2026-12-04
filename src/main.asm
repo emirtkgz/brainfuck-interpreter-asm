@@ -21,7 +21,7 @@ stack_size dq 30000
 section .bss
 code   resb 1000
 ; An 11 byte buffer that stores the numbers (ascii) inputed and the new line 
-read_buffer resb 11
+read_buffer resb 1
 ; A 2 byte buffer that stores the character to be printed and a null terminator
 print_buffer resb 2
 
@@ -94,14 +94,12 @@ main:
 
         jmp     continue
     read:
-        mov     esi, 10 ; 10 digits max to be read
+        mov     esi, 1 ; 1 digit to be read
         lea     rdi, [read_buffer]
         call    input
 
-        lea     rdi, [read_buffer]
-        call    atoi ; Convert the ascii number to int
-
-        mov     [rbx], rax ; Replace the value in the stack with the value read
+        mov     al, [read_buffer]
+        mov     [rbx], al ; Replace the value in the stack with the value read
         
         jmp     continue
 
@@ -137,6 +135,8 @@ main:
             cmp     byte[r12], 93 ; ']'
             je      _loop_start.jump_end.loop.case_93
 
+            ; If it is a different character continue
+            jmp     _loop_start.jump_end.loop
         _loop_start.jump_end.loop.case_91:
             inc     rcx
             jmp     _loop_start.jump_end.loop
