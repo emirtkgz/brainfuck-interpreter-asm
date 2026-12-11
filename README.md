@@ -60,7 +60,6 @@ Any other character is ignored.
 ## Known limitations
  
 - Linux x86-64 only
-- The data pointer is not bounds-checked
 - Programs are limited to 1000 bytes and must be entered on one line
  
 ## Helpful Resources

@@ -14,16 +14,27 @@ extern atoi
 extern alloc
 ; integer.asm
 extern numDigits
+; errors.asm
+extern error_out_of_bounds
 
 section .data
 stack_size dq 30000
 
 section .bss
+; The brainfuck code inputed by the user
 code   resb 1000
-; An 11 byte buffer that stores the numbers (ascii) inputed and the new line 
+
+; ~~~ IO buffers ~~~
+; A 1 byte buffer that stores the numbers (ascii) inputed
 read_buffer resb 1
 ; A 2 byte buffer that stores the character to be printed and a null terminator
 print_buffer resb 2
+
+; ~~~ Brainfuck Stack Pointers ~~~
+; Pointer to where the brainfuck program stack starts
+bf_stack_start resq 1
+; Pointer to where the brainfuck program stack ends
+bf_stack_end   resq 1
 
 section .text
 main:
@@ -36,7 +47,12 @@ main:
     lea     rdi, [rsp]         ; address to start
     rep stosb
 
-    lea     rbx, [rsp] ; rbx will be the stack pointer
+    lea     rbx, [rsp]            ; rbx will be the stack pointer
+    mov     [bf_stack_start], rbx ; Save the address of stack's beginning
+
+    mov     [bf_stack_end], rbx      ; Copy the starting address to the end pointer
+    mov     rax, [stack_size]
+    add     qword[bf_stack_end], rax ; Then add the stack size to get to the end
 
     mov     rsi, 1000
     lea     rdi, [code]
@@ -74,9 +90,23 @@ main:
         ; Continue if it is a different character
         jmp     continue
     move_right:
+        ; Check if stack goes out of bounds
+        cmp     rbx, [bf_stack_end]
+        jne     _move_right.continue
+        ; If so throw an error and end the program
+        call    error_out_of_bounds
+        jmp     end
+    _move_right.continue:
         inc     rbx
         jmp     continue
     move_left:
+        ; Check if stack goes out of bounds
+        cmp     rbx, [bf_stack_start]
+        jne     _move_left.continue
+        ; If so throw an error and end the program
+        call    error_out_of_bounds
+        jmp     end
+    _move_left.continue:
         dec     rbx
         jmp     continue
     increment:
